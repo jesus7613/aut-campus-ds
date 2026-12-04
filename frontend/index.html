@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام معلومات الحرم الجامعي — جامعة العقبة للتكنولوجيا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="skip">تخطي إلى المحتوى الرئيسي</a>
+
+  <canvas id="ds-canvas" aria-hidden="true"></canvas>
+
+  <!-- 1. SLIM GLOBAL HEADER (64px) -->
+  <header class="global-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-emblem" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="8" fill="#0F172A" stroke="#0EA5E9" stroke-width="1.75"/>
+          <path d="M10.5 25L18 10.5L25.5 25H21.2L18 18.2L14.8 25H10.5Z" fill="#0EA5E9"/>
+          <circle cx="18" cy="24.5" r="2" fill="#EAB308"/>
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-title" data-i18n="title">نظام معلومات الحرم الجامعي — جامعة العقبة للتكنولوجيا</h1>
+          <p class="brand-subtitle" data-i18n="subtitle">كلية تكنولوجيا المعلومات · مختبر هياكل البيانات</p>
+        </div>
+      </div>
+
+      <div class="header-actions" role="region" aria-label="أدوات إمكانية الوصول والإجراءات">
+        <div class="ghost-group" role="group" aria-label="حجم الخط">
+          <button type="button" class="btn-ghost btn-icon" id="font-dec" aria-label="تصغير الخط">A-</button>
+          <button type="button" class="btn-ghost btn-icon" id="font-reset" aria-label="إعادة ضبط الخط">A</button>
+          <button type="button" class="btn-ghost btn-icon" id="font-inc" aria-label="تكبير الخط">A+</button>
+        </div>
+        <button type="button" class="btn-ghost" id="lang-toggle" aria-label="تبديل اللغة">EN / AR</button>
+        <a href="/api/export/csv" class="btn-ghost btn-export" download="aut_students.csv">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span data-i18n="exportCsv">تصدير CSV</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. INTERACTIVE LINKED-LIST TAB BAR -->
+  <nav class="ll-tabbar" aria-label="التنقل بين مختبرات هياكل البيانات" role="tablist">
+    <div class="ll-tabbar-inner">
+      <span class="ptr-tag ptr-head">[HEAD]</span>
+      <span class="ptr-connector" aria-hidden="true">
+        <svg viewBox="0 0 24 12" width="22" height="12"><path d="M0 6h20m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+
+      <button type="button" class="ll-tab active" role="tab" aria-selected="true" data-tab="students" id="tab-students">
+        <span class="tab-label" data-i18n="navStudents">المصفوفة الديناميكية</span>
+        <span class="tab-count" id="badge-students">0</span>
+      </button>
+
+      <span class="ptr-connector" aria-hidden="true">
+        <svg viewBox="0 0 24 12" width="22" height="12"><path d="M0 6h20m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+
+      <button type="button" class="ll-tab" role="tab" aria-selected="false" data-tab="courses" id="tab-courses">
+        <span class="tab-label" data-i18n="navCourses">القائمة المترابطة</span>
+        <span class="tab-count" id="badge-courses">0</span>
+      </button>
+
+      <span class="ptr-connector" aria-hidden="true">
+        <svg viewBox="0 0 24 12" width="22" height="12"><path d="M0 6h20m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+
+      <button type="button" class="ll-tab" role="tab" aria-selected="false" data-tab="queue" id="tab-queue">
+        <span class="tab-label" data-i18n="navQueue">طابور الخدمات</span>
+        <span class="tab-count" id="badge-queue">0</span>
+      </button>
+
+      <span class="ptr-connector" aria-hidden="true">
+        <svg viewBox="0 0 24 12" width="22" height="12"><path d="M0 6h20m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+
+      <button type="button" class="ll-tab" role="tab" aria-selected="false" data-tab="specs" id="tab-specs">
+        <span class="tab-label" data-i18n="navSpecs">المواصفات والاختبارات</span>
+        <span class="tab-count" id="badge-tests">10</span>
+      </button>
+
+      <span class="ptr-connector" aria-hidden="true">
+        <svg viewBox="0 0 24 12" width="22" height="12"><path d="M0 6h20m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="ptr-tag ptr-null">[NULL]</span>
+    </div>
+  </nav>
+
+  <!-- 3. FOCUSED LAB STAGE (72%) + LIVE UNDO INSPECTOR DRAWER (28%) -->
+  <div id="main-content" class="workspace-shell">
+    <main class="lab-stage" aria-live="polite">
+
+      <!-- LAB 1: DynamicArray (Students) -->
+      <section id="panel-students" class="lab-panel active" role="tabpanel" aria-labelledby="tab-students">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" data-i18n="studentsTitle">سجلات الطلبة — المصفوفة الديناميكية (DynamicArray)</h2>
+            <p class="panel-desc" data-i18n="studentsDesc">تخزين متصل في الذاكرة مع مضاعفة السعة تلقائياً (2x) عند الامتلاء.</p>
+          </div>
+          <span class="mono-badge" id="da-metrics">size: 0 | capacity: 2</span>
+        </div>
+
+        <form id="student-form" class="toolbar-form" novalidate>
+          <div class="field">
+            <label for="stu-id" data-i18n="stuId">الرقم الجامعي</label>
+            <input id="stu-id" type="number" min="1" required placeholder="20241005" dir="ltr">
+          </div>
+          <div class="field field-grow">
+            <label for="stu-name" data-i18n="stuName">الاسم الكامل (إنجليزي لقاعدة البيانات)</label>
+            <input id="stu-name" type="text" required placeholder="Layla Al-Rashid" dir="ltr">
+          </div>
+          <div class="field">
+            <label for="stu-major" data-i18n="stuMajor">التخصص</label>
+            <select id="stu-major">
+              <option value="Software Engineering">هندسة البرمجيات (SE)</option>
+              <option value="Computer Science">علم الحاسوب (CS)</option>
+              <option value="Cybersecurity">الأمن السيبراني (Cyber)</option>
+              <option value="Artificial Intelligence">الذكاء الاصطناعي (AI)</option>
+              <option value="Data Science">علم البيانات (DS)</option>
+            </select>
+          </div>
+          <div class="field field-sm">
+            <label for="stu-gpa" data-i18n="stuGpa">المعدل</label>
+            <input id="stu-gpa" type="number" step="0.01" min="0" max="4" required placeholder="3.65" dir="ltr">
+          </div>
+          <div class="field field-btn">
+            <button type="submit" class="btn-primary" data-i18n="addStudent">إضافة طالب</button>
+          </div>
+          <div class="toolbar-divider" aria-hidden="true"></div>
+          <div class="field field-sm">
+            <label for="stu-search-id" data-i18n="searchIdLabel">بحث بالرقم</label>
+            <input id="stu-search-id" type="number" min="1" placeholder="20241001" dir="ltr">
+          </div>
+          <div class="field field-btn">
+            <button type="button" id="stu-search-btn" class="btn-secondary" data-i18n="searchBtn">بحث</button>
+          </div>
+        </form>
+
+        <div class="memory-canvas">
+          <div class="canvas-topbar">
+            <span class="canvas-label" data-i18n="daMemoryTitle">مخزن الذاكرة المتصل (Heap Buffer)</span>
+            <span class="capacity-note" id="da-resize-note">0 / 2</span>
+          </div>
+          <div class="capacity-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="da-progress-wrap">
+            <div class="capacity-fill" id="da-progress-fill"></div>
+          </div>
+          <div id="da-slots" class="memory-slots" dir="ltr"></div>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="colIndex">الفهرس</th>
+                <th data-i18n="stuId">الرقم الجامعي</th>
+                <th data-i18n="stuName">الاسم</th>
+                <th data-i18n="stuMajor">التخصص</th>
+                <th data-i18n="stuGpa">المعدل</th>
+                <th data-i18n="colAction">الإجراء</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LAB 2: SinglyLinkedList (Courses) -->
+      <section id="panel-courses" class="lab-panel" role="tabpanel" aria-labelledby="tab-courses" hidden>
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" data-i18n="coursesTitle">الخطة الدراسية المتسلسلة — القائمة المترابطة (SinglyLinkedList)</h2>
+            <p class="panel-desc" data-i18n="coursesDesc">عقد ديناميكية مرتبطة بمؤشرات أحادية الاتجاه مع دعم العكس الموضعي O(n).</p>
+          </div>
+          <span class="mono-badge" id="ll-metrics">nodes: 0</span>
+        </div>
+
+        <form id="course-form" class="toolbar-form" novalidate>
+          <div class="field field-sm">
+            <label for="course-code" data-i18n="courseCode">رمز المساق</label>
+            <input id="course-code" type="text" required placeholder="CS305" dir="ltr">
+          </div>
+          <div class="field field-grow">
+            <label for="course-title" data-i18n="courseTitle">اسم المساق (إنجليزي لقاعدة البيانات)</label>
+            <input id="course-title" type="text" required placeholder="Operating Systems" dir="ltr">
+          </div>
+          <div class="field field-xs">
+            <label for="course-credits" data-i18n="courseCredits">الساعات</label>
+            <input id="course-credits" type="number" min="1" max="6" value="3" dir="ltr">
+          </div>
+          <div class="field field-btn">
+            <button type="button" id="course-head-btn" class="btn-primary" data-i18n="insertHead">إضافة HEAD</button>
+          </div>
+          <div class="field field-btn">
+            <button type="button" id="course-tail-btn" class="btn-primary" data-i18n="insertTail">إضافة TAIL</button>
+          </div>
+          <div class="field field-btn">
+            <button type="button" id="course-search-btn" class="btn-secondary" data-i18n="searchCode">بحث</button>
+          </div>
+          <div class="field field-btn">
+            <button type="button" id="course-delete-btn" class="btn-danger-ghost" data-i18n="deleteCode">حذف</button>
+          </div>
+          <div class="field field-btn">
+            <button type="button" id="course-reverse-btn" class="btn-accent-outline" data-i18n="reverseList">عكس القائمة</button>
+          </div>
+        </form>
+
+        <div class="memory-canvas">
+          <div class="canvas-topbar">
+            <span class="canvas-label" data-i18n="llPointerTitle">سلسلة المؤشرات (HEAD -&gt; Node -&gt; NULL)</span>
+            <span class="mono-badge" id="ll-ends-note">HEAD: NULL | TAIL: NULL</span>
+          </div>
+          <div id="ll-chain" class="ll-lane" dir="ltr"></div>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="colIndex">الترتيب</th>
+                <th data-i18n="courseCode">الرمز</th>
+                <th data-i18n="courseTitle">اسم المساق</th>
+                <th data-i18n="courseCredits">الساعات</th>
+                <th data-i18n="colNextPtr">المؤشر التالي</th>
+              </tr>
+            </thead>
+            <tbody id="courses-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LAB 3: ServiceQueue (FIFO) -->
+      <section id="panel-queue" class="lab-panel" role="tabpanel" aria-labelledby="tab-queue" hidden>
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" data-i18n="queueTitle">مكتب خدمات الطلبة — طابور الخدمات (ServiceQueue FIFO)</h2>
+            <p class="panel-desc" data-i18n="queueDesc">مخزن دائري بمؤشري البداية (FRONT) والنهاية (REAR) لخدمة المراجعين بالترتيب.</p>
+          </div>
+          <span class="mono-badge" id="sq-metrics">size: 0 | front: 0 | rear: -1</span>
+        </div>
+
+        <form id="queue-form" class="toolbar-form" novalidate>
+          <div class="field field-grow">
+            <label for="ticket-student" data-i18n="ticketStuName">اسم الطالب (إنجليزي لقاعدة البيانات)</label>
+            <input id="ticket-student" type="text" required placeholder="Zaid Al-Harbi" dir="ltr">
+          </div>
+          <div class="field">
+            <label for="ticket-desk" data-i18n="serviceDesk">مكتب الخدمة</label>
+            <select id="ticket-desk">
+              <option value="Admissions">القبول والتسجيل (Admissions)</option>
+              <option value="Finance">المالية (Finance)</option>
+              <option value="Student Affairs">شؤون الطلبة (Student Affairs)</option>
+            </select>
+          </div>
+          <div class="field field-btn">
+            <button type="submit" class="btn-primary" data-i18n="enqueueBtn">إضافة تذكرة</button>
+          </div>
+          <div class="field field-btn">
+            <button type="button" id="dequeue-btn" class="btn-accent-outline" data-i18n="dequeueBtn">خدمة التالي (Dequeue)</button>
+          </div>
+        </form>
+
+        <div class="memory-canvas">
+          <div class="canvas-topbar">
+            <span class="canvas-label" data-i18n="sqVizTitle">خط انتظار الخدمات (FIFO Circular Track)</span>
+          </div>
+          <div id="sq-visual" class="queue-lane" dir="ltr"></div>
+        </div>
+      </section>
+
+      <!-- LAB 4: ADT Specs & Automated Unit Tests -->
+      <section id="panel-specs" class="lab-panel" role="tabpanel" aria-labelledby="tab-specs" hidden>
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" data-i18n="specsTitle">مواصفات الأنواع المجردة (ADT) واختبارات الوحدة الآلية</h2>
+            <p class="panel-desc" data-i18n="specsDesc">التحقق من شروط الحدود (الامتلاء، الفراغ، مضاعفة السعة، وعكس المؤشرات) مباشرة من خادم C++17.</p>
+          </div>
+          <button type="button" id="run-tests-btn" class="btn-primary" data-i18n="runTestsBtn">تشغيل اختبارات C++</button>
+        </div>
+
+        <div class="specs-grid">
+          <div class="table-card">
+            <div class="canvas-topbar pad-box">
+              <span class="canvas-label" data-i18n="testsTitle">نتائج اختبارات الوحدة</span>
+              <span class="mono-badge" id="test-summary">Not run</span>
+            </div>
+            <ul id="test-results" class="test-list" dir="ltr"></ul>
+          </div>
+
+          <div class="table-card">
+            <div class="canvas-topbar pad-box">
+              <span class="canvas-label" data-i18n="adtTitle">مواصفات الأسبوع الأول (ADT)</span>
+              <span class="mono-badge" data-i18n="zeroStlBadge">Zero STL</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="adtColName">الهيكل</th>
+                  <th data-i18n="adtColOps">العمليات</th>
+                  <th data-i18n="adtColPre">الشروط المسبقة</th>
+                  <th data-i18n="adtColTime">التعقيد الزمني</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>DynamicArray</code></td>
+                  <td><code>append</code>, <code>findById</code>, <code>removeById</code>, <code>resize(2x)</code></td>
+                  <td><code>0 &lt;= i &lt; size</code></td>
+                  <td>Append: O(1) amortized; Search: O(n)</td>
+                </tr>
+                <tr>
+                  <td><code>SinglyLinkedList</code></td>
+                  <td><code>insertHead</code>, <code>insertTail</code>, <code>deleteByCode</code>, <code>reverse</code></td>
+                  <td>Valid <code>head/tail</code> pointers</td>
+                  <td>Insert: O(1); Search/Reverse: O(n)</td>
+                </tr>
+                <tr>
+                  <td><code>UndoStack (LIFO)</code></td>
+                  <td><code>push</code>, <code>pop</code>, <code>peek</code></td>
+                  <td><code>!isFull()</code> / <code>!isEmpty()</code></td>
+                  <td>O(1)</td>
+                </tr>
+                <tr>
+                  <td><code>ServiceQueue (FIFO)</code></td>
+                  <td><code>enqueue</code>, <code>dequeue</code>, <code>front</code></td>
+                  <td><code>!isFull()</code> / <code>!isEmpty()</code></td>
+                  <td>O(1)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PERSISTENT INSPECTOR DRAWER (28%): LIVE UNDO STACK & TELEMETRY -->
+    <aside class="inspector-drawer" aria-label="لوحة التراجع والمراقبة الفورية">
+      <div class="drawer-section">
+        <div class="drawer-header">
+          <div>
+            <h2 class="drawer-title" data-i18n="undoTitle">مكدس التراجع (LIFO)</h2>
+            <span class="mono-badge" id="us-metrics">size: 0 | top: -1</span>
+          </div>
+          <button type="button" id="undo-btn" class="btn-accent-outline btn-sm" data-i18n="undoBtn">تراجع (Pop)</button>
+        </div>
+        <div id="us-visual" class="stack-column"></div>
+      </div>
+
+      <div class="drawer-section telemetry-box">
+        <h3 class="telemetry-title" data-i18n="telemetryTitle">سجل الحالة الفوري</h3>
+        <div id="status-banner" class="status-pill" role="status" aria-live="polite">
+          جاهز — متصل بالخادم المحلي C++17.
+        </div>
+        <div class="telemetry-meta">
+          <div class="meta-row">
+            <span data-i18n="metaBackend">الخادم</span>
+            <code>C++17 / httplib</code>
+          </div>
+          <div class="meta-row">
+            <span data-i18n="metaStorage">التخزين</span>
+            <code>aut_students.csv</code>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/js/canvas-bg.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

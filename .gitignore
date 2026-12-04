@@ -1,0 +1,25 @@
+# Environment & Secrets
+.env
+.env.*
+*.key
+*.pem
+credentials.json
+
+# Build Artifacts & Binaries
+*.exe
+*.o
+*.obj
+*.out
+*.pdb
+
+# Dependencies & Virtual Environments
+node_modules/
+__pycache__/
+.venv/
+venv/
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
